@@ -263,7 +263,7 @@ docker compose up --build
 
 # Run with `docker run` (when the image has already been built)
 docker run --rm \
-  --name ratingheat3 \
+  --name ratingheat \
   --user "$(id -u):$(id -g)" \
   -e SQLITE_PATH=/data/rating.db \
   -v "$(pwd)/config/ratingheat:/data" \
