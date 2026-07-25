@@ -75,6 +75,9 @@ docker compose up -d
 # View logs
 docker compose logs -f ratingheat
 
+# Run importer manually
+docker exec ratingheat /app/ratingimporter
+
 # Stop and remove
 docker compose down
 ```
