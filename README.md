@@ -144,7 +144,7 @@ ratingheat/
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `SQLITE_PATH` | ✅ Yes | *(empty)*  | Path to the SQLite database file. |
-| `CRON_VALUE` | No | `0 0 * * 1` | CRON expression to run every Monday at midnight (12:00 AM). |
+| `CRON_VALUE` | No | `0 0 * * 1` | CRON expression to run importer every Monday at midnight (12:00 AM). |
 | `IMPORT_ONSTARTUP` | No | `true` | Whether to run the IMDb importer automatically when the application starts. |
 | `DUCKDB_DATABASE` | No | `/tmp/import.duckdb` | Path to the temporary DuckDB database used during imports. |
 | `DUCKDB_THREADS` | No | `1` | Number of threads DuckDB can use for processing. |
