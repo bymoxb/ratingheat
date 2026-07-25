@@ -19,6 +19,7 @@ import (
 type App struct {
 	router *gin.Engine
 	cron   *cron.Cron
+	cfg    *config.Config
 }
 
 func NewApp() (*App, error) {
@@ -31,7 +32,7 @@ func NewApp() (*App, error) {
 		return nil, err
 	}
 
-	fmt.Printf("Config: %#v\n", cfg)
+	slog.Info("Configuration loaded", "env", cfg)
 
 	if db, err = config.InitDB(cfg); err != nil {
 		return nil, err
@@ -46,46 +47,46 @@ func NewApp() (*App, error) {
 
 	apiGroups := router.Group("/api")
 
-	SetupApiRoutes(db, apiGroups)
+	setupAPIRoutes(db, apiGroups)
 
 	if err = static.SetupStaticRoutes(router); err != nil {
 		return nil, err
 	}
 
-	if err = SetupImporter(cfg); err != nil {
+	if err = setupImporter(cfg); err != nil {
 		return nil, err
 	}
 
-	if err = SetupOrigins(cfg, router); err != nil {
+	if err = setupOrigins(cfg, router); err != nil {
 		return nil, err
 	}
 
-	if err = RegisterCrons(cjr, cfg); err != nil {
+	if err = registerCrons(cjr, cfg); err != nil {
 		return nil, err
 	}
 
 	return &App{
 		router: router,
 		cron:   cjr,
+		cfg:    cfg,
 	}, nil
 }
 
-func SetupImporter(cfg *config.Config) error {
+func setupImporter(cfg *config.Config) error {
 
-	_, err := os.Stat(cfg.ImporterPath)
-
-	if os.IsNotExist(err) {
-		return fmt.Errorf("Rating importer script not exists in path: %s", cfg.ImporterPath)
+	if _, err := os.Stat(cfg.ImporterPath); os.IsNotExist(err) {
+		return fmt.Errorf("rating importer script does not exist at path: %s", cfg.ImporterPath)
 	}
 
 	if cfg.ImportONStartUp {
-		go RunImporter(cfg)
+		slog.Info("Running initial import on startup")
+		go runImporter(cfg)
 	}
 
 	return nil
 }
 
-func RunImporter(cfg *config.Config) {
+func runImporter(cfg *config.Config) {
 
 	cmd := exec.Command(cfg.ImporterPath)
 
@@ -95,11 +96,11 @@ func RunImporter(cfg *config.Config) {
 
 	if err := cmd.Run(); err != nil {
 		slog.Error("Importer finished with error", "error", err)
-		panic(err)
+		return
 	}
 }
 
-func SetupApiRoutes(db *gorm.DB, groups *gin.RouterGroup) {
+func setupAPIRoutes(db *gorm.DB, groups *gin.RouterGroup) {
 	serieRepository := sqlite.NewSerieRepositoryImpl(db)
 	serieService := services.NewSerieService(serieRepository)
 	serieController := controllers.NewSerieController(serieService)
@@ -109,7 +110,7 @@ func SetupApiRoutes(db *gorm.DB, groups *gin.RouterGroup) {
 	groups.GET("/series/:id/episodes", serieController.GetEpisodesBySerieId)
 }
 
-func SetupOrigins(cfg *config.Config, router *gin.Engine) error {
+func setupOrigins(cfg *config.Config, router *gin.Engine) error {
 
 	if !cfg.IsProd {
 		return nil
@@ -120,33 +121,36 @@ func SetupOrigins(cfg *config.Config, router *gin.Engine) error {
 		case "cloudflare":
 			router.TrustedPlatform = gin.PlatformCloudflare
 		default:
-			return fmt.Errorf("Unsupported trusted platform: %s", cfg.TrustedPlatform)
+			return fmt.Errorf("unsupported trusted platform: %s", cfg.TrustedPlatform)
 		}
 	}
 
 	if err := router.SetTrustedProxies(cfg.TrustedProxies); err != nil {
-		return fmt.Errorf("Error setting trusted proxies: %w", err)
+		return fmt.Errorf("error setting trusted proxies: %w", err)
 	}
 
 	return nil
 }
 
-func RegisterCrons(cron *cron.Cron, cfg *config.Config) error {
-
-	_, err := cron.AddFunc(cfg.CronValue, func() {
+func registerCrons(scheduler *cron.Cron, cfg *config.Config) error {
+	_, err := scheduler.AddFunc(cfg.CronValue, func() {
 		slog.Debug("Start cron importer")
-		RunImporter(cfg)
+		runImporter(cfg)
 		slog.Debug("End cron importer")
 	})
 
 	if err != nil {
-		return fmt.Errorf("Error adding job to the scheduler : %w", err)
+		return fmt.Errorf("error adding job to the scheduler: %w", err)
 	}
 
 	return nil
 }
 
-func (self *App) Run() {
-	self.cron.Run()
-	self.router.Run()
+func (self *App) Run() error {
+	self.cron.Start()
+	return self.router.Run()
+}
+
+func (self *App) Close() {
+	self.cron.Stop()
 }
