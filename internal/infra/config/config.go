@@ -58,10 +58,7 @@ func LoadEnv() (*Config, error) {
 		ImportONStartUp = false
 	}
 
-	cronValueEnv := os.Getenv("CRON_VALUE")
-	if cronValueEnv == "" {
-		return nil, fmt.Errorf("Cron expresion is not set")
-	}
+	cronValueEnv := getenvString("CRON_VALUE", "0 0 * * 1")
 
 	//
 	DuckDB := getenvString("DUCKDB_DATABASE", "/tmp/import.duckdb")
