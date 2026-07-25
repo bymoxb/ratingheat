@@ -24,6 +24,7 @@ type Config struct {
 	IMDBEpisodeUrl    string
 	ImportONStartUp   bool
 	ImporterPath      string
+	CronValue         string
 }
 
 func LoadEnv() (*Config, error) {
@@ -57,6 +58,11 @@ func LoadEnv() (*Config, error) {
 		ImportONStartUp = false
 	}
 
+	cronValueEnv := os.Getenv("CRON_VALUE")
+	if cronValueEnv == "" {
+		return nil, fmt.Errorf("Cron expresion is not set")
+	}
+
 	//
 	DuckDB := getenvString("DUCKDB_DATABASE", "/tmp/import.duckdb")
 	DuckDBThreads := getenvInt("DUCKDB_THREADS", 1)
@@ -84,6 +90,7 @@ func LoadEnv() (*Config, error) {
 		ImportONStartUp:   ImportONStartUp,
 		DuckDB:            DuckDB,
 		ImporterPath:      getenvString("IMPORTER_PATH", "/app/ratingimporter"),
+		CronValue:         cronValueEnv,
 	}, nil
 }
 

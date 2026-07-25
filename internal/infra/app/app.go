@@ -2,6 +2,7 @@ package app
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
 	"os/exec"
 
@@ -11,11 +12,13 @@ import (
 	"github.com/bymoxb/ratingheat/internal/infra/http/static"
 	"github.com/bymoxb/ratingheat/internal/infra/persistence/sqlite"
 	"github.com/gin-gonic/gin"
+	"github.com/robfig/cron/v3"
 	"gorm.io/gorm"
 )
 
 type App struct {
 	router *gin.Engine
+	cron   *cron.Cron
 }
 
 func NewApp() (*App, error) {
@@ -38,6 +41,7 @@ func NewApp() (*App, error) {
 		return nil, err
 	}
 
+	cjr := cron.New()
 	router := gin.Default()
 
 	apiGroups := router.Group("/api")
@@ -56,8 +60,13 @@ func NewApp() (*App, error) {
 		return nil, err
 	}
 
+	if err = RegisterCrons(cjr, cfg); err != nil {
+		return nil, err
+	}
+
 	return &App{
 		router: router,
+		cron:   cjr,
 	}, nil
 }
 
@@ -85,6 +94,7 @@ func RunImporter(cfg *config.Config) {
 	cmd.Stdin = os.Stdin
 
 	if err := cmd.Run(); err != nil {
+		slog.Error("Importer finished with error", "error", err)
 		panic(err)
 	}
 }
@@ -121,6 +131,22 @@ func SetupOrigins(cfg *config.Config, router *gin.Engine) error {
 	return nil
 }
 
+func RegisterCrons(cron *cron.Cron, cfg *config.Config) error {
+
+	_, err := cron.AddFunc(cfg.CronValue, func() {
+		slog.Debug("Start cron importer")
+		RunImporter(cfg)
+		slog.Debug("End cron importer")
+	})
+
+	if err != nil {
+		return fmt.Errorf("Error adding job to the scheduler : %w", err)
+	}
+
+	return nil
+}
+
 func (self *App) Run() {
+	self.cron.Run()
 	self.router.Run()
 }

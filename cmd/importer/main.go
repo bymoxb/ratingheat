@@ -49,10 +49,7 @@ func main() {
 		return
 	}
 
-	if cfg.ImportONStartUp {
-		Run(cfg)
-	}
-
+	Run(cfg)
 }
 
 func Run(cfg *config.Config) {
