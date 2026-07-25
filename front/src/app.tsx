@@ -5,6 +5,7 @@ import { SeriesSelect } from "./components/serie.select"
 import WelcomeMessage from './components/welcome.message'
 import { useGetEpisodes, useGetSerieById, useQuery, useSearchSeries } from './hooks'
 import type { Serie } from './type'
+import Footer from './components/footer'
 
 const Q_ID = "id"
 
@@ -48,6 +49,8 @@ export function App() {
         )}
 
       </div>
+
+      <Footer />
 
     </main>
   )
