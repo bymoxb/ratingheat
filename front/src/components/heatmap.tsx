@@ -1,12 +1,12 @@
 import { useMemo } from "preact/hooks";
 import type { Episode } from "../type";
+import Cell from "./cell";
 
 interface HeatmapProps {
     episodes: Episode[];
-    getColorClass?: (rating: number) => string;
 }
 
-const Heatmap: React.FC<HeatmapProps> = ({ episodes: data, getColorClass }) => {
+const Heatmap: React.FC<HeatmapProps> = ({ episodes: data }) => {
     // 1. Procesamiento de dimensiones
     const { seasons, maxEpisodes, dataMap } = useMemo(() => {
         const seasonsSet = [...new Set(data.map((d) => d.seasonNumber))].sort((a, b) => a - b);
@@ -20,20 +20,6 @@ const Heatmap: React.FC<HeatmapProps> = ({ episodes: data, getColorClass }) => {
 
         return { seasons: seasonsSet, maxEpisodes: maxEp, dataMap: map };
     }, [data]);
-
-    // 2. Lógica de colores por defecto (Parametrizable)
-    const defaultColorLogic = (rating: number) => {
-        if (rating >= 9.0) return 'bg-emerald-700 text-white';
-        if (rating >= 8.5) return 'bg-emerald-500 text-white';
-        if (rating >= 8.0) return 'bg-lime-500 text-black';
-        if (rating >= 7.5) return 'bg-yellow-400 text-black';
-        if (rating >= 7.0) return 'bg-orange-400 text-black';
-        if (rating >= 6.0) return 'bg-orange-600 text-white';
-        if (rating > 0) return 'bg-red-700 text-white';
-        return 'bg-gray-100 text-transparent'; // Sin datos
-    };
-
-    const colorResolver = getColorClass || defaultColorLogic;
 
     // Generar array de episodios para las filas (1 al maxEpisodes)
     const episodeRows = Array.from({ length: maxEpisodes }, (_, i) => i + 1);
@@ -73,25 +59,10 @@ const Heatmap: React.FC<HeatmapProps> = ({ episodes: data, getColorClass }) => {
                                     const rating = episode?.averageRating || 0;
 
                                     return (
-                                        <td
+                                        <Cell
                                             key={`${sNum}-${epNum}`}
-                                            className="p-1 border-b border-r border-gray-600 relative group/cell"
-                                        >
-                                            {episode ? (
-                                                <div
-                                                    className={`
-                            w-full h-10 flex items-center justify-center rounded-md
-                            transition-all duration-200 cursor-default font-bold text-md
-                            ${colorResolver(rating)}
-                            hover:scale-105 hover:z-10 hover:shadow-md
-                          `}
-                                                >
-                                                    {rating.toFixed(1)}
-                                                </div>
-                                            ) : (
-                                                <div className="w-full h-12 rounded-md" /> // Celda vacía si la temporada tiene menos capítulos
-                                            )}
-                                        </td>
+                                            rating={rating}
+                                        />
                                     );
                                 })}
                             </tr>

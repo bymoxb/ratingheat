@@ -35,3 +35,14 @@ export function optionLabel(s: Serie) {
 
     return format;
 }
+
+export function palleteColorLogic(rating: number) {
+    if (rating >= 9.0) return 'bg-emerald-700 text-white';
+    if (rating >= 8.5) return 'bg-emerald-500 text-white';
+    if (rating >= 8.0) return 'bg-lime-500 text-black';
+    if (rating >= 7.5) return 'bg-yellow-400 text-black';
+    if (rating >= 7.0) return 'bg-orange-400 text-black';
+    if (rating >= 6.0) return 'bg-orange-600 text-white';
+    if (rating > 0) return 'bg-red-700 text-white';
+    return 'bg-gray-100 text-transparent'; // Sin datos
+};
