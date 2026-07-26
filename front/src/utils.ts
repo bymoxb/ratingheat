@@ -46,3 +46,9 @@ export function palleteColorLogic(rating: number) {
     if (rating > 0) return 'bg-red-700 text-white';
     return 'bg-gray-100 text-transparent'; // Sin datos
 };
+
+export function numPad(value: string | number | undefined, prefix: string = "") {
+    if (value == undefined) value = ""
+    if (typeof value == "number") value = value + ""
+    return (prefix ?? "") + (value).padStart(2, "0")
+}
