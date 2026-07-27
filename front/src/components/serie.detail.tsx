@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Serie } from "../type";
-import { formatNumber } from "../utils";
+import { formatNumber, resolveIMDBLink } from "../utils";
 import { Genres } from "./genres";
 import { RatingLegend } from "./rating.legend";
 
@@ -45,17 +45,17 @@ export function SerieDetail({ serie }: Props) {
                 </div>
 
                 <div>
-                <a
-                    href={`https://www.imdb.com/title/${serie.tconst}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    <a
+                        href={resolveIMDBLink(serie.tconst)}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="inline-block text-amber-500 hover:text-amber-400 font-bold transition-colors"
-                >
+                    >
                         Go to IMDb ↗️
-                </a>
+                    </a>
                 </div>
 
-                <div className="hidden md:block flex-1" />
+                <div class="flex-1"></div>
 
                 <RatingLegend />
             </section>

@@ -13,18 +13,17 @@ type Props = {
 export const selectStyles = {
     control: ({ isFocused }: { isFocused: boolean }) =>
         classNames(
-            "min-h-11 rounded-lg border bg-slate-900 px-2 text-slate-100 shadow-sm transition-all",
+            "min-h-11 rounded-lg border bg-slate-900 px-2 text-slate-100 shadow-sm transition-all duration-150",
             {
                 "border-sky-500 ring-2 ring-sky-500/30": isFocused,
-                "border-slate-700": !isFocused,
+                "border-slate-600 hover:border-slate-500": !isFocused,
             }
         ),
 
     menu: () =>
         classNames(
-            "mt-2 rounded-lg border border-slate-700",
-            "bg-slate-900/80 backdrop-blur-sm",
-            "shadow-2xl overflow-hidden"
+            "mt-2 overflow-hidden rounded-lg border border-slate-700",
+            "bg-slate-900 shadow-2xl"
         ),
 
     menuList: () =>
@@ -40,14 +39,14 @@ export const selectStyles = {
         isDisabled: boolean;
     }) =>
         classNames(
-            "!cursor-pointer rounded-md px-3 py-2 transition-colors font-medium",
+            "!cursor-pointer rounded-md px-3 py-2 font-medium transition-colors duration-150 active:scale-[0.99]",
             {
                 "bg-sky-600 text-white": isSelected,
 
-                "bg-slate-800/50 text-slate-100 !font-semibold":
+                "bg-slate-700 text-slate-100":
                     isFocused && !isSelected,
 
-                "text-slate-200":
+                "text-slate-300":
                     !isFocused && !isSelected,
 
                 "cursor-not-allowed opacity-50":
@@ -56,7 +55,7 @@ export const selectStyles = {
         ),
 
     placeholder: () =>
-        "text-slate-400",
+        "text-slate-500",
 
     singleValue: () =>
         "text-slate-100",

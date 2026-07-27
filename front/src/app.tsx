@@ -1,15 +1,17 @@
 import { useState } from 'preact/hooks'
+import ConfigMinimal from './components/config'
+import Footer from './components/footer'
 import Heatmap from './components/heatmap'
 import { SerieDetail } from './components/serie.detail'
 import { SeriesSelect } from "./components/serie.select"
 import WelcomeMessage from './components/welcome.message'
+import ConfigProvider from './config.provider'
 import { useGetEpisodes, useGetSerieById, useQuery, useSearchSeries } from './hooks'
 import type { Serie } from './type'
-import Footer from './components/footer'
 
 const Q_ID = "id"
 
-export function App() {
+function BeforeApp() {
 
   const { setQueryParam, getQueryParam } = useQuery();
 
@@ -35,12 +37,14 @@ export function App() {
         onChange={handleSerieChange}
       />
 
-      <div className="mt-6 flex flex-col gap-6">
+      <div className="flex flex-col mt-4 gap-4">
+
+        <ConfigMinimal />
 
         {serieSelected ? (
           <>
             <SerieDetail serie={serieSelected} />
-            <div className="overflow-x-auto pb-4">
+            <div className="overflow-x-auto">
               <Heatmap episodes={episodes} />
             </div>
           </>
@@ -53,5 +57,13 @@ export function App() {
       <Footer />
 
     </main>
+  )
+}
+
+export function App() {
+  return (
+    <ConfigProvider>
+      <BeforeApp />
+    </ConfigProvider>
   )
 }

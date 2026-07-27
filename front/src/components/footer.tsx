@@ -1,5 +1,5 @@
 const Footer = () => (
-    <footer className="min-h-16 flex justify-center items-center gap-4 mt-10">
+    <footer className="min-h-8 flex justify-center items-center gap-4 mt-4">
         <p className="text-sm text-slate-500 font-medium">
             Open source project on{" "}
             <a

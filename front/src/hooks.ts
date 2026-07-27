@@ -37,7 +37,7 @@ export function useSearchSeries(): [(v: string, callback: any) => void, boolean]
                 console.error(error);
                 callback([])
             })
-            , 400);
+            , 500);
 
 
     return [debouncedLoadOptions, isLoading]

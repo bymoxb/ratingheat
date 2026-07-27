@@ -1,106 +1,89 @@
 import { useMemo } from "preact/hooks";
 import type { Episode } from "../type";
+import Cell from "./cell";
+import { useConfig } from "../config.provider";
+import { numPad } from "../utils";
 
 interface HeatmapProps {
     episodes: Episode[];
-    getColorClass?: (rating: number) => string;
 }
 
-const Heatmap: React.FC<HeatmapProps> = ({ episodes: data, getColorClass }) => {
-    // 1. Procesamiento de dimensiones
-    const { seasons, maxEpisodes, dataMap } = useMemo(() => {
-        const seasonsSet = [...new Set(data.map((d) => d.seasonNumber))].sort((a, b) => a - b);
-        const maxEp = Math.max(...data.map((d) => d.episodeNumber));
+const Heatmap = ({ episodes }: HeatmapProps) => {
+    const { config } = useConfig();
 
-        // Mapa para acceso rápido: "S-E" -> data
-        const map = new Map<string, Episode>();
-        data.forEach((item) => {
-            map.set(`${item.seasonNumber}-${item.episodeNumber}`, item);
+    const matrix = useMemo(() => {
+        const seasons = [...new Set(episodes.map((e) => e.seasonNumber))].sort((a, b) => a - b);
+        const maxEpisodes = Math.max(...episodes.map((e) => e.episodeNumber), 0);
+        const episodeNumbers = Array.from({ length: maxEpisodes }, (_, i) => i + 1);
+        const dataMap = new Map<string, Episode>();
+
+        episodes.forEach((episode) => {
+            dataMap.set(`${episode.seasonNumber}-${episode.episodeNumber}`, episode);
         });
 
-        return { seasons: seasonsSet, maxEpisodes: maxEp, dataMap: map };
-    }, [data]);
+        const isHorizontal = config.direction === "horizontal";
 
-    // 2. Lógica de colores por defecto (Parametrizable)
-    const defaultColorLogic = (rating: number) => {
-        if (rating >= 9.0) return 'bg-emerald-700 text-white';
-        if (rating >= 8.5) return 'bg-emerald-500 text-white';
-        if (rating >= 8.0) return 'bg-lime-500 text-black';
-        if (rating >= 7.5) return 'bg-yellow-400 text-black';
-        if (rating >= 7.0) return 'bg-orange-400 text-black';
-        if (rating >= 6.0) return 'bg-orange-600 text-white';
-        if (rating > 0) return 'bg-red-700 text-white';
-        return 'bg-gray-100 text-transparent'; // Sin datos
-    };
-
-    const colorResolver = getColorClass || defaultColorLogic;
-
-    // Generar array de episodios para las filas (1 al maxEpisodes)
-    const episodeRows = Array.from({ length: maxEpisodes }, (_, i) => i + 1);
+        return {
+            cornerLabel: isHorizontal ? "S \\ E" : "E \\ S",
+            columns: isHorizontal
+                ? episodeNumbers.map(ep => ({ key: ep, label: ep }))
+                : seasons.map(s => ({ key: s, label: numPad(s, "S") })),
+            rows: isHorizontal
+                ? seasons.map(s => ({ key: s, label: numPad(s, "S") }))
+                : episodeNumbers.map(ep => ({ key: ep, label: ep })),
+            cells: isHorizontal
+                ? seasons.map(s => episodeNumbers.map(ep => dataMap.get(`${s}-${ep}`)))
+                : episodeNumbers.map(ep => seasons.map(s => dataMap.get(`${s}-${ep}`))),
+        };
+    }, [episodes, config.direction]);
 
     return (
-        <div className="w-full rounded-xl shadow-lg border border-gray-600">
-            <div className="">
-                <table className="w-full border-separate border-spacing-0">
-                    <thead>
+        <div class="w-full rounded-xl border border-slate-700 bg-slate-900 shadow-2xl overflow-auto max-h-[80vh] custom-scrollbar">
+            <table class="border-separate border-spacing-0 min-w-full font-sans">
+                {config.showHeaders && (
+                    <thead class="sticky top-0 z-30">
                         <tr>
-                            {/* Esquina superior izquierda vacía o con etiqueta */}
-                            <th className="p-2 border-b border-r border-gray-600 sticky left-0 text-xs font-bold text-white uppercase tracking-widest min-w-[20px]">
-                                E \ S
+                            {/* Esquina superior izquierda */}
+                            <th class="sticky left-0 z-40 bg-slate-800 p-3 border-b border-r border-slate-700 text-[10px] font-black text-slate-400 uppercase tracking-tighter">
+                                {matrix.cornerLabel}
                             </th>
-                            {/* Cabeceras de Temporadas (Columnas) */}
-                            {seasons.map((s) => (
+
+                            {/* Encabezados de Columnas */}
+                            {matrix.columns.map((column) => (
                                 <th
-                                    key={s}
-                                    className="p-2 border-b border-r border-gray-600  text-sm font-bold text-white min-w-[40px]"
-                                >
-                                    S{s}
+                                    key={column.key}
+                                    class="bg-slate-800 px-2 py-3 border-b border-r border-slate-700 text-xs font-bold text-slate-300 min-w-[45px] transition-colors hover:bg-slate-700">
+                                    {column.label}
                                 </th>
                             ))}
                         </tr>
                     </thead>
-                    <tbody>
-                        {episodeRows.map((epNum) => (
-                            <tr key={epNum} className="group">
-                                {/* Etiqueta de Fila (Número de Episodio) */}
-                                <td className="p-3 border-r border-b border-gray-600 sticky left-0 z-10 text-center font-bold text-white text-sm">
-                                    {epNum}
+                )}
+
+                <tbody class="divide-y divide-slate-700">
+                    {matrix.rows.map((row, rowIndex) => (
+                        <tr key={row.key} class="group hover:bg-slate-800/50 transition-colors">
+                            {/* Encabezado de Fila (Sticky) */}
+                            {config.showHeaders && (
+                                <td class="sticky left-0 z-20 bg-slate-800 p-2 border-r border-slate-700 text-center font-bold text-slate-300 text-xs shadow-[2px_0_5px_rgba(0,0,0,0.3)] group-hover:bg-slate-700 transition-colors">
+                                    {row.label}
                                 </td>
+                            )}
 
-                                {/* Celdas de Datos */}
-                                {seasons.map((sNum) => {
-                                    const episode = dataMap.get(`${sNum}-${epNum}`);
-                                    const rating = episode?.averageRating || 0;
-
-                                    return (
-                                        <td
-                                            key={`${sNum}-${epNum}`}
-                                            className="p-1 border-b border-r border-gray-600 relative group/cell"
-                                        >
-                                            {episode ? (
-                                                <div
-                                                    className={`
-                            w-full h-10 flex items-center justify-center rounded-md
-                            transition-all duration-200 cursor-default font-bold text-md
-                            ${colorResolver(rating)}
-                            hover:scale-105 hover:z-10 hover:shadow-md
-                          `}
-                                                >
-                                                    {rating.toFixed(1)}
-                                                </div>
-                                            ) : (
-                                                <div className="w-full h-12 rounded-md" /> // Celda vacía si la temporada tiene menos capítulos
-                                            )}
-                                        </td>
-                                    );
-                                })}
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
+                            {/* Celdas de Datos */}
+                            {matrix.cells[rowIndex].map((episode, colIndex) => (
+                                <td
+                                    key={`${row.key}-${matrix.columns[colIndex].key}`}
+                                    class="p-0 border-r border-b border-slate-700/50 last:border-r-0">
+                                    <Cell episode={episode} />
+                                </td>
+                            ))}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
         </div>
     );
 };
 
-export default Heatmap
+export default Heatmap;
