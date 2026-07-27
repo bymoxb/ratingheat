@@ -36,16 +36,57 @@ export function optionLabel(s: Serie) {
     return format;
 }
 
+export const Ratings = [
+    {
+        min: 9.0,
+        color: "bg-emerald-700",
+        hoverColor: "hover:bg-emerald-600",
+        textColor: "text-white",
+        label: "Masterpiece",
+    },
+    {
+        min: 8.5,
+        color: "bg-emerald-500",
+        hoverColor: "hover:bg-emerald-400",
+        textColor: "text-white",
+        label: "Very Good",
+    },
+    {
+        min: 8.0,
+        color: "bg-lime-500",
+        hoverColor: "hover:bg-lime-400",
+        textColor: "text-black",
+        label: "Good",
+    },
+    {
+        min: 7.5,
+        color: "bg-yellow-400",
+        hoverColor: "hover:bg-yellow-300",
+        textColor: "text-black",
+        label: "Fair",
+    },
+    {
+        min: 7.0,
+        color: "bg-orange-400",
+        hoverColor: "hover:bg-orange-300",
+        textColor: "text-black",
+        label: "Fair",
+    },
+    {
+        min: 6.0,
+        color: "bg-orange-600",
+        hoverColor: "hover:bg-orange-400",
+        textColor: "text-white",
+        label: "Poor",
+    },
+];
+
 export function palleteColorLogic(rating: number) {
-    if (rating >= 9.0) return 'bg-emerald-700 text-white';
-    if (rating >= 8.5) return 'bg-emerald-500 text-white';
-    if (rating >= 8.0) return 'bg-lime-500 text-black';
-    if (rating >= 7.5) return 'bg-yellow-400 text-black';
-    if (rating >= 7.0) return 'bg-orange-400 text-black';
-    if (rating >= 6.0) return 'bg-orange-600 text-white';
-    if (rating > 0) return 'bg-red-700 text-white';
-    return 'bg-gray-100 text-transparent'; // Sin datos
-};
+    return (
+        Ratings.find(({ min }) => rating >= min) ?? Ratings[Ratings.length - 1]
+    );
+}
+
 
 export function numPad(value: string | number | undefined, prefix: string = "") {
     if (value == undefined) value = ""

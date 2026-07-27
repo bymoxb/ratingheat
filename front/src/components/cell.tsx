@@ -1,28 +1,41 @@
 import classNames from "classnames";
-import { palleteColorLogic } from "../utils";
+import type { Episode } from "../type";
+import { numPad, palleteColorLogic } from "../utils";
 
-const Cell = ({ rating }: { rating: number }) => {
+interface CellProps {
+    episode: Episode | undefined,
+}
 
-    if (rating == 0) {
+const Cell = ({ episode }: CellProps) => {
+    const rating = episode?.averageRating ?? 0
+
+    if (!episode) {
         return (
-            <div className="w-full h-12 rounded-md" />
-        )
+            <div class="w-full h-full min-h-[40px] bg-slate-800/30 backdrop-blur-sm" />
+        );
     }
 
+    const bgColor = palleteColorLogic(rating);
+
     return (
-        <td className="p-1 border-b border-r border-gray-600 relative group/cell">
-            <div
-                className={classNames(
-                    "w-full h-10 flex items-center justify-center rounded-md",
-                    "cursor-default font-bold text-md",
-                    palleteColorLogic(rating),
-                    // "transition-all duration-200 hover:scale-105 hover:z-10 hover:shadow-md"
-                )}
-            >
+        <div
+            class={classNames(
+                "relative w-full h-full min-h-[42px] flex items-center justify-center",
+                "text-[11px] sm:text-xs font-bold transition-all duration-200",
+                "hover:brightness-125 hover:z-10 cursor-pointer",
+                bgColor.color,
+                bgColor.hoverColor,
+                bgColor.textColor,
+            )}
+            title={`${numPad(episode.seasonNumber, "S") + numPad(episode.episodeNumber, "E")} Rating: ${rating.toFixed(1)}`}
+        >
+            <span class="drop-shadow-sm">
                 {rating.toFixed(1)}
-            </div>
-        </td>
-    )
-}
+            </span>
+
+            <div class="absolute inset-0 bg-white/5 opacity-0 hover:opacity-100 transition-opacity pointer-events-none" />
+        </div>
+    );
+};
 
 export default Cell;
