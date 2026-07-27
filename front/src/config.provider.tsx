@@ -6,6 +6,7 @@ type ConfigState = {
     showSeasonHeader: boolean;
     showEpisodeHeader: boolean;
     showHeaders: boolean;
+    gotoimdb: boolean;
     direction: "horizontal" | "vertical";
 };
 
@@ -29,6 +30,7 @@ const ConfigProvider = ({
         showSeasonHeader: true,
         showEpisodeHeader: true,
         showHeaders: true,
+        gotoimdb: false,
     });
 
     const changeConfig: ConfigContextProps["changeConfig"] = (key, value) => {

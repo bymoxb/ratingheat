@@ -23,6 +23,22 @@ export default function ConfigMinimal() {
                 Show headers
             </label>
 
+            {/* <label
+                htmlFor="gotoimdb"
+                className="flex cursor-pointer items-center gap-2"
+            >
+                <input
+                    id="gotoimdb"
+                    type="checkbox"
+                    checked={config.gotoimdb}
+                    onChange={(e) =>
+                        changeConfig("gotoimdb", e.currentTarget.checked)
+                    }
+                    className="accent-sky-500"
+                />
+                Cell clikcleable
+            </label> */}
+
 
             <div className="flex items-center gap-2">
 
