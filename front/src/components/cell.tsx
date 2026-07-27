@@ -22,7 +22,6 @@ const Cell = ({ episode }: CellProps) => {
             class={classNames(
                 "relative w-full h-full min-h-[42px] flex items-center justify-center",
                 "text-[11px] sm:text-xs font-bold transition-all duration-200",
-                "hover:brightness-125 hover:z-10 cursor-pointer",
                 bgColor.color,
                 bgColor.hoverColor,
                 bgColor.textColor,

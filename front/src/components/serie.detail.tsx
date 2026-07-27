@@ -45,17 +45,16 @@ export function SerieDetail({ serie }: Props) {
                 </div>
 
                 <div>
-                <a
+                    <a
                         href={resolveIMDBLink(serie.tconst)}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="inline-block text-amber-500 hover:text-amber-400 font-bold transition-colors"
-                >
+                    >
                         Go to IMDb ↗️
-                </a>
+                    </a>
                 </div>
 
-                <div className="hidden md:block flex-1" />
 
                 <RatingLegend />
             </section>
