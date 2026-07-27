@@ -55,6 +55,7 @@ export function SerieDetail({ serie }: Props) {
                     </a>
                 </div>
 
+                <div class="flex-1"></div>
 
                 <RatingLegend />
             </section>
