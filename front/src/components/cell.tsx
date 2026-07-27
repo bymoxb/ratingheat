@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import type { Episode } from "../type";
-import { numPad, palleteColorLogic } from "../utils";
+import { numPad, palleteColorLogic, resolveIMDBLink } from "../utils";
 
 interface CellProps {
     episode: Episode | undefined,
@@ -18,7 +18,7 @@ const Cell = ({ episode }: CellProps) => {
     const bgColor = palleteColorLogic(rating);
 
     return (
-        <div
+        <a
             class={classNames(
                 "relative w-full h-full min-h-[42px] flex items-center justify-center",
                 "text-[11px] sm:text-xs font-bold transition-all duration-200",
@@ -28,13 +28,16 @@ const Cell = ({ episode }: CellProps) => {
                 bgColor.textColor,
             )}
             title={`${numPad(episode.seasonNumber, "S") + numPad(episode.episodeNumber, "E")} Rating: ${rating.toFixed(1)}`}
+            href={resolveIMDBLink(episode.tconst)}
+            target="_blank"
+            rel="noopener noreferrer"
         >
             <span class="drop-shadow-sm">
                 {rating.toFixed(1)}
             </span>
 
             <div class="absolute inset-0 bg-white/5 opacity-0 hover:opacity-100 transition-opacity pointer-events-none" />
-        </div>
+        </a>
     );
 };
 

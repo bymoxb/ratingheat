@@ -49,37 +49,45 @@ export const Ratings = [
         color: "bg-emerald-500",
         hoverColor: "hover:bg-emerald-400",
         textColor: "text-white",
-        label: "Very Good",
+        label: "Excellent",
     },
     {
         min: 8.0,
         color: "bg-lime-500",
         hoverColor: "hover:bg-lime-400",
         textColor: "text-black",
-        label: "Good",
+        label: "Great",
     },
     {
         min: 7.5,
         color: "bg-yellow-400",
         hoverColor: "hover:bg-yellow-300",
         textColor: "text-black",
-        label: "Fair",
+        label: "Good",
     },
     {
         min: 7.0,
-        color: "bg-orange-400",
-        hoverColor: "hover:bg-orange-300",
+        color: "bg-amber-500",
+        hoverColor: "hover:bg-amber-400",
         textColor: "text-black",
-        label: "Fair",
+        label: "Average",
     },
     {
         min: 6.0,
         color: "bg-orange-600",
-        hoverColor: "hover:bg-orange-400",
+        hoverColor: "hover:bg-orange-500",
         textColor: "text-white",
-        label: "Poor",
+        label: "Weak",
+    },
+    {
+        min: 5.0,
+        color: "bg-red-700",
+        hoverColor: "hover:bg-red-600",
+        textColor: "text-white",
+        label: "Bad",
     },
 ];
+
 
 export function palleteColorLogic(rating: number) {
     return (
@@ -92,4 +100,8 @@ export function numPad(value: string | number | undefined, prefix: string = "") 
     if (value == undefined) value = ""
     if (typeof value == "number") value = value + ""
     return (prefix ?? "") + (value).padStart(2, "0")
+}
+
+export function resolveIMDBLink(tconst: string) {
+    return `https://www.imdb.com/title/${tconst}`
 }
