@@ -26,7 +26,7 @@ const Cell = ({ episode }: CellProps) => {
                 bgColor.hoverColor,
                 bgColor.textColor,
             )}
-            title={`${numPad(episode.seasonNumber, "S") + numPad(episode.episodeNumber, "E")} Rating: ${rating.toFixed(1)}`}
+            title={`${numPad(episode.seasonNumber, "S") + numPad(episode.episodeNumber, "E")} - Rating: ${rating.toFixed(1)} (${bgColor.label.toUpperCase()})`}
             href={resolveIMDBLink(episode.tconst)}
             target="_blank"
             rel="noopener noreferrer"
